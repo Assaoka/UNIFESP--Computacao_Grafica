@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa Mental — Lista VII: Modelos de Iluminação</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav-bar">
+      <a href="../index.html" class="nav-btn">← Hub</a>
+      <div class="meta-badges">
+        <span class="badge badge-primary">Mapa Mental • Lista VII</span>
+        <span class="badge badge-unifesp">Iluminação</span>
+      </div>
+    </nav>
+
+    <h1>Modelos de Iluminação — Mapa Mental</h1>
+    <p class="lead">Conceitos essenciais, glossário direto de todas as variáveis e simulador visual de vetores.</p>
+
+    <h2>1. O que é &amp; os 4 Fatores</h2>
+    <div class="mind-grid">
+      <div class="mind-node">
+        <h3>Por que usar Aproximações?</h3>
+        <ul>
+          <li><strong>Shading Model:</strong> equações que calculam cor/intensidade da luz em um ponto.</li>
+          <li>Física exata é caríssima computacionalmente $\Rightarrow$ usamos aproximações (ex: Phong) que convencem visualmente com baixo custo.</li>
+        </ul>
+      </div>
+      <div class="mind-node purple">
+        <h3>4 Fatores da Iluminação</h3>
+        <ul>
+          <li><strong>1. Fontes de luz</strong> (posição, cor, tipo).</li>
+          <li><strong>2. Normal $N$</strong> (orientação da superfície).</li>
+          <li><strong>3. Material</strong> (como reflete/absorve).</li>
+          <li><strong>4. Observador $V$</strong> (posição da câmera).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>2. Dicionário Rápido de Variáveis (Sem Mistério!)</h2>
+    <div class="mind-grid">
+      <div class="mind-node emerald">
+        <h3>Vetores Unitários</h3>
+        <ul>
+          <li><strong>$N$:</strong> Normal da superfície (aponta "para fora").</li>
+          <li><strong>$L$:</strong> Direção do ponto até a fonte de Luz.</li>
+          <li><strong>$R$:</strong> Direção da luz Refletida perfeitamente.</li>
+          <li><strong>$V$:</strong> Direção do ponto até o observador (View).</li>
+          <li><strong>$H$:</strong> <em>Halfway vector</em> (meio do caminho entre $L$ e $V$): $H = \frac{L+V}{\|L+V\|}$.</li>
+        </ul>
+      </div>
+      <div class="mind-node amber">
+        <h3>Coeficientes &amp; Intensidades</h3>
+        <ul>
+          <li><strong>$I_a, I_l$:</strong> Intensidade da luz <strong>a</strong>mbiente e da fonte de <strong>l</strong>uz.</li>
+          <li><strong>$k_a, k_d, k_s$:</strong> Coeficientes de reflexão do material (<strong>a</strong>mbiente, <strong>d</strong>ifusa, e<strong>s</strong>pecular).</li>
+          <li><strong>$n_s$:</strong> Expoente de brilho especular (quanto maior, menor e mais concentrado o brilho).</li>
+          <li><strong>$f_{rad}$:</strong> Atenuação radial (luz enfraquece com a distância).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>3. Os 3 Tipos de Fontes de Luz</h2>
+    <div class="interactive-box">
+      <canvas id="lightTypeCanvas" width="760" height="210"></canvas>
+      <div class="ctrl-row">
+        <button class="ctrl-btn active" id="btnPoint" onclick="setLightType('point')">Pontual ($P_l$)</button>
+        <button class="ctrl-btn" id="btnDir" onclick="setLightType('dir')">Direcional (Sol)</button>
+        <button class="ctrl-btn" id="btnSpot" onclick="setLightType('spot')">Spotlight (Cone)</button>
+      </div>
+    </div>
+
+    <div class="mind-grid">
+      <div class="mind-node">
+        <h3>Pontual &amp; Direcional</h3>
+        <ul>
+          <li><strong>Pontual:</strong> posição $P_l$, irradia em todas as direções, sofre atenuação radial $f_{rad}$.</li>
+          <li><strong>Direcional:</strong> distância "infinita" $\Rightarrow$ raios paralelos, só vetor direção (ex: Sol).</li>
+        </ul>
+      </div>
+      <div class="mind-node rose">
+        <h3>Spotlight (Holofote)</h3>
+        <ul>
+          <li>Tem posição $P_l$, direção central e ângulo de abertura do cone.</li>
+          <li><strong>Lembrete:</strong> produto escalar entre vetores unitários dá $\cos\theta$ $\Rightarrow$ testa se o ponto está dentro do cone!</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>4. Ambiente, Difusa (Lambert) &amp; Especular (Phong / Blinn-Phong)</h2>
+    <div class="interactive-box">
+      <canvas id="vecCanvas" width="760" height="250"></canvas>
+      <div class="ctrl-row">
+        <label class="ctrl-slider">Luz ($L$):
+          <input type="range" id="lightAng" min="-75" max="75" value="-35">
+        </label>
+        <label class="ctrl-slider">Olho ($V$):
+          <input type="range" id="viewAng" min="-75" max="75" value="35">
+        </label>
+        <label class="ctrl-slider">Brilho ($n_s$):
+          <input type="range" id="nsVal" min="2" max="80" value="24">
+        </label>
+      </div>
+    </div>
+
+    <div class="mind-grid">
+      <div class="mind-node">
+        <h3>Ambiente &amp; Difusa (Lambertiana)</h3>
+        <ul>
+          <li><strong>Ambiente ($k_a I_a$):</strong> luz indireta uniforme; evita sombras totalmente pretas.</li>
+          <li><strong>Difusa ($k_d I_l (N \cdot L)$):</strong> reflete igual em todas direções $\Rightarrow$ <strong>NÃO depende de $V$</strong>!</li>
+          <li><strong>Superfície azul + luz branca:</strong> reflete azul, absorve resto. <strong>Sob luz vermelha:</strong> fica preta ($0$)!</li>
+        </ul>
+      </div>
+      <div class="mind-node purple">
+        <h3>Especular (Phong vs Blinn-Phong)</h3>
+        <ul>
+          <li><strong>Especular:</strong> brilho concentrado; depende de $V$ e de $n_s$.</li>
+          <li><strong>Phong:</strong> usa $(R \cdot V)^{n_s}$.</li>
+          <li><strong>Blinn-Phong (Lembrete!):</strong> usa o vetor intermediário $H$ e calcula $(N \cdot H)^{n_s}$ — evita recalcular $R$, mais rápido!</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>5. Fórmula Completa, Múltiplas Fontes &amp; RGB</h2>
+    <div class="mind-node amber">
+      <ul>
+        <li><strong>Equação Completa:</strong> $I = k_a I_a + \sum_i f_{rad,i}\, I_{l,i}\big[k_d(N\cdot L_i) + k_s(N\cdot H_i)^{n_s}\big]$</li>
+        <li><strong>Múltiplas fontes:</strong> soma as contribuições difusa + especular de cada fonte (com sua atenuação).</li>
+        <li><strong>Modelo RGB:</strong> calcula a mesma equação separadamente para os canais <strong>R</strong>, <strong>G</strong> e <strong>B</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="pager-nav">
+      <a href="0013-mapa-mental-lista-vi-viewing-3d.html" class="nav-btn">← Lista VI: Viewing 3D</a>
+      <a href="../index.html" class="nav-btn">🏠 Hub</a>
+      <a href="0015-mapa-mental-lista-viii-representacao-3d.html" class="nav-btn">Lista VIII: Repres. 3D →</a>
+    </div>
+  </div>
+
+  <script>
+    // 1. Fontes de Luz
+    const ltCanvas = document.getElementById('lightTypeCanvas');
+    const ltCtx = ltCanvas.getContext('2d');
+    let lType = 'point';
+
+    function setLightType(t) {
+      lType = t;
+      document.getElementById('btnPoint').classList.toggle('active', t === 'point');
+      document.getElementById('btnDir').classList.toggle('active', t === 'dir');
+      document.getElementById('btnSpot').classList.toggle('active', t === 'spot');
+      drawLightType();
+    }
+
+    function drawLightType() {
+      const w = ltCanvas.width, h = ltCanvas.height;
+      ltCtx.clearRect(0, 0, w, h);
+
+      // Chão
+      ltCtx.strokeStyle = '#475569';
+      ltCtx.lineWidth = 3;
+      ltCtx.beginPath(); ltCtx.moveTo(60, 175); ltCtx.lineTo(w - 60, 175); ltCtx.stroke();
+
+      ltCtx.font = 'bold 13px sans-serif';
+      if (lType === 'point') {
+        const lx = w / 2, ly = 55;
+        ltCtx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        ltCtx.lineWidth = 2;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+          ltCtx.beginPath();
+          ltCtx.moveTo(lx, ly);
+          ltCtx.lineTo(lx + Math.cos(a) * 115, ly + Math.sin(a) * 115);
+          ltCtx.stroke();
+        }
+        ltCtx.fillStyle = '#fbbf24';
+        ltCtx.beginPath(); ltCtx.arc(lx, ly, 10, 0, Math.PI * 2); ltCtx.fill();
+        ltCtx.fillText('Pontual: irradia 360° (f_rad)', lx - 85, 28);
+      } else if (lType === 'dir') {
+        ltCtx.strokeStyle = '#38bdf8';
+        ltCtx.lineWidth = 2.5;
+        for (let x = 140; x <= 620; x += 80) {
+          ltCtx.beginPath();
+          ltCtx.moveTo(x - 40, 35);
+          ltCtx.lineTo(x + 25, 170);
+          ltCtx.stroke();
+        }
+        ltCtx.fillStyle = '#7dd3fc';
+        ltCtx.fillText('Direcional (Sol): raios paralelos, sem posição', 220, 24);
+      } else {
+        const lx = w / 2, ly = 45;
+        ltCtx.fillStyle = 'rgba(244, 63, 94, 0.18)';
+        ltCtx.beginPath();
+        ltCtx.moveTo(lx, ly);
+        ltCtx.lineTo(lx - 110, 175);
+        ltCtx.lineTo(lx + 110, 175);
+        ltCtx.closePath();
+        ltCtx.fill();
+
+        ltCtx.strokeStyle = '#f43f5e';
+        ltCtx.lineWidth = 2.5;
+        ltCtx.beginPath();
+        ltCtx.moveTo(lx, ly); ltCtx.lineTo(lx - 110, 175);
+        ltCtx.moveTo(lx, ly); ltCtx.lineTo(lx + 110, 175);
+        ltCtx.stroke();
+
+        ltCtx.setLineDash([5, 5]);
+        ltCtx.beginPath(); ltCtx.moveTo(lx, ly); ltCtx.lineTo(lx, 175); ltCtx.stroke();
+        ltCtx.setLineDash([]);
+
+        ltCtx.fillStyle = '#fda4af';
+        ltCtx.beginPath(); ltCtx.arc(lx, ly, 8, 0, Math.PI * 2); ltCtx.fill();
+        ltCtx.fillText('Spotlight: cone limitado por ângulo (cos θ)', lx - 135, 24);
+      }
+    }
+
+    // 2. Simulador N, L, R, V, H
+    const vCanvas = document.getElementById('vecCanvas');
+    const vCtx = vCanvas.getContext('2d');
+    const lightAng = document.getElementById('lightAng');
+    const viewAng = document.getElementById('viewAng');
+    const nsVal = document.getElementById('nsVal');
+
+    [lightAng, viewAng, nsVal].forEach(el => el.addEventListener('input', drawVecs));
+
+    function drawArrow(ctx, x1, y1, dx, dy, color, label) {
+      const x2 = x1 + dx, y2 = y1 + dy;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x2, y2, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(label, x2 + (dx >= 0 ? 6 : -18), y2 - 6);
+    }
+
+    function drawVecs() {
+      const w = vCanvas.width, h = vCanvas.height;
+      vCtx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = 200;
+      const la = (Number(lightAng.value) * Math.PI) / 180;
+      const va = (Number(viewAng.value) * Math.PI) / 180;
+      const ns = Number(nsVal.value);
+
+      // Vetores unitários (y para cima no math -> negativo no canvas)
+      const L = { x: Math.sin(la), y: Math.cos(la) };
+      const V = { x: Math.sin(va), y: Math.cos(va) };
+      const N = { x: 0, y: 1 };
+      const R = { x: -L.x, y: L.y }; // reflexão em torno de N=(0,1)
+      const hx = L.x + V.x, hy = L.y + V.y;
+      const hLen = Math.hypot(hx, hy) || 1;
+      const H = { x: hx / hLen, y: hy / hLen };
+
+      const diff = Math.max(0, N.x * L.x + N.y * L.y);
+      const spec = Math.pow(Math.max(0, N.x * H.x + N.y * H.y), ns);
+
+      // Superfície iluminada
+      const lum = Math.min(255, Math.round(30 + diff * 130 + spec * 180));
+      vCtx.fillStyle = `rgb(${Math.round(lum * 0.45)}, ${Math.round(lum * 0.72)}, ${lum})`;
+      vCtx.fillRect(100, cy, w - 200, 18);
+
+      const len = 115;
+      drawArrow(vCtx, cx, cy, N.x * len, -N.y * len, '#94a3b8', 'N');
+      drawArrow(vCtx, cx, cy, L.x * len, -L.y * len, '#fbbf24', 'L');
+      drawArrow(vCtx, cx, cy, R.x * len, -R.y * len, '#f43f5e', 'R');
+      drawArrow(vCtx, cx, cy, V.x * len, -V.y * len, '#38bdf8', 'V');
+      drawArrow(vCtx, cx, cy, H.x * (len * 0.85), -H.y * (len * 0.85), '#34d399', 'H');
+
+      vCtx.fillStyle = '#e2e8f0';
+      vCtx.font = 'bold 13px monospace';
+      vCtx.fillText(`Difusa (N·L): ${diff.toFixed(2)}  |  Especular (N·H)^${ns}: ${spec.toFixed(2)}`, 18, 26);
+    }
+
+    drawLightType();
+    drawVecs();
+  </script>
+</body>
+</html>

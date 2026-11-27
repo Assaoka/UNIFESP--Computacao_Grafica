@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa Mental — Lista VI: Viewing 3D</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav-bar">
+      <a href="../index.html" class="nav-btn">← Hub</a>
+      <div class="meta-badges">
+        <span class="badge badge-primary">Mapa Mental • Lista VI</span>
+        <span class="badge badge-unifesp">Viewing 3D</span>
+      </div>
+    </nav>
+
+    <h1>Viewing 3D — Mapa Mental</h1>
+    <p class="lead">Resumo direto ao ponto com os conceitos essenciais da Lista VI para lembrar na hora da prova.</p>
+
+    <h2>1. Viewing Pipeline 3D vs 2D</h2>
+    <div class="mind-grid">
+      <div class="mind-node">
+        <h3>O que faz o Pipeline 3D?</h3>
+        <ul>
+          <li>Transforma uma cena 3D em imagem 2D no dispositivo de saída.</li>
+          <li>Usa posição/orientação da câmera, tipo de projeção e visibilidade.</li>
+          <li><strong>Em comum com 2D:</strong> recorte e transformação de viewport.</li>
+        </ul>
+      </div>
+      <div class="mind-node purple">
+        <h3>4 Extras do 3D</h3>
+        <ul>
+          <li><strong>Projeção:</strong> achatar 3D para um plano de visualização.</li>
+          <li><strong>Volume de Recorte:</strong> caixa/frustum 3D (6 planos), não janela 2D.</li>
+          <li><strong>Visibilidade:</strong> descobrir o que está na frente ou escondido.</li>
+          <li><strong>Iluminação:</strong> efeitos de luz para dar realismo.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>2. Projeção Paralela vs Perspectiva</h2>
+    <div class="interactive-box">
+      <canvas id="projCanvas" width="760" height="260"></canvas>
+      <div class="ctrl-row">
+        <button class="ctrl-btn active" id="btnPara" onclick="setProj('parallel')">Paralela (Ortogonal)</button>
+        <button class="ctrl-btn" id="btnPersp" onclick="setProj('perspective')">Perspectiva (COP)</button>
+        <label class="ctrl-slider">Distância $Z$:
+          <input type="range" id="distRange" min="1" max="100" value="35">
+        </label>
+      </div>
+    </div>
+
+    <div class="mind-grid">
+      <div class="mind-node">
+        <h3>Paralela</h3>
+        <ul>
+          <li>Raios de projeção <strong>paralelos</strong> entre si.</li>
+          <li>Preserva proporções/medidas reais (não encolhe com distância).</li>
+          <li><strong>Uso:</strong> desenhos arquitetônicos e engenharia.</li>
+        </ul>
+      </div>
+      <div class="mind-node amber">
+        <h3>Perspectiva</h3>
+        <ul>
+          <li>Raios <strong>convergem</strong> para um ponto (Centro de Projeção / COP).</li>
+          <li>Objetos mais distantes parecem <strong>menores</strong> (como o olho humano).</li>
+          <li><strong>Uso:</strong> cenas realistas, jogos, simulações.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>3. Profundidade &amp; Linhas Ocultas</h2>
+    <div class="mind-grid">
+      <div class="mind-node emerald">
+        <h3>Depth Cueing (Wireframe)</h3>
+        <ul>
+          <li>Sem profundidade, o cérebro confunde o que está na frente/atrás.</li>
+          <li><strong>Depth Cueing:</strong> varia o brilho das arestas conforme a distância (mais perto = mais brilhante).</li>
+        </ul>
+      </div>
+      <div class="mind-node rose">
+        <h3>3 Modos para Linhas Não Visíveis</h3>
+        <ul>
+          <li>1. Colorir diferente das linhas visíveis.</li>
+          <li>2. Desenhar como linhas <strong>pontilhadas</strong>.</li>
+          <li>3. <strong>Remover</strong> completamente.</li>
+          <li><em>Obs.:</em> linhas ocultas ajudam a entender a geometria interna.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>4. Câmera &amp; Sistema UVN</h2>
+    <div class="interactive-box">
+      <canvas id="uvnCanvas" width="760" height="220"></canvas>
+      <div class="ctrl-row">
+        <button class="ctrl-btn active" id="btnP0" onclick="setUvnMode('p0')">Alterar $P_0$ (Move Câmera)</button>
+        <button class="ctrl-btn" id="btnN" onclick="setUvnMode('n')">Alterar $N$ (Gira Visão)</button>
+      </div>
+    </div>
+
+    <div class="mind-grid">
+      <div class="mind-node">
+        <h3>Parâmetros ($P_0, N, V$)</h3>
+        <ul>
+          <li><strong>$P_0$:</strong> origem da câmera (posição do olho).</li>
+          <li><strong>$N$:</strong> normal ao plano de projeção (eixo $+z_{view}$).</li>
+          <li><strong>$V$ (View-Up):</strong> define o "para cima" ($y_{view}$).</li>
+          <li><strong>Por que $V \nparallel N$?</strong> Se forem paralelos, $V \times N = (0,0,0)$ e não dá para achar o eixo $u$ ($x_{view}$)!</li>
+        </ul>
+      </div>
+      <div class="mind-node purple">
+        <h3>Matriz Mundo $\to$ Visão ($M_{WC,VC}$)</h3>
+        <ul>
+          <li>$M_{WC,VC} = R \cdot T$</li>
+          <li><strong>$T$:</strong> translada $P_0$ para a origem $(0,0,0)$.</li>
+          <li><strong>$R$:</strong> linhas são os vetores unitários $u, v, n$.</li>
+          <li><strong>$P_{view} = (3,4,6)$:</strong> ponto está a $3$ em $u$, $4$ em $v$ e $6$ em $n$ a partir da câmera.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>5. Volume de Visão, Pontos de Fuga, Homogêneas &amp; Viewport</h2>
+    <div class="interactive-box">
+      <canvas id="volCanvas" width="760" height="220"></canvas>
+      <div class="ctrl-row">
+        <button class="ctrl-btn active" id="btnVolOrtho" onclick="setVol('ortho')">Ortogonal (Caixa)</button>
+        <button class="ctrl-btn" id="btnVolFrustum" onclick="setVol('frustum')">Perspectiva (Frustum)</button>
+        <label class="ctrl-slider">Near / Far:
+          <input type="range" id="nearRange" min="15" max="65" value="30">
+        </label>
+      </div>
+    </div>
+
+    <div class="mind-grid">
+      <div class="mind-node amber">
+        <h3>Frustum &amp; Aspecto</h3>
+        <ul>
+          <li><strong>Frustum:</strong> pirâmide truncada entre planos <em>near</em> e <em>far</em>.</li>
+          <li><strong>Razão de Aspecto:</strong> $\text{aspect} = \frac{\text{largura}}{\text{altura}}$ (lembre da foto $3\times 4$!).</li>
+          <li><strong>Pontos de Fuga:</strong> retas paralelas (não paralelas ao plano de projeção) convergem para um ponto.</li>
+        </ul>
+      </div>
+      <div class="mind-node emerald">
+        <h3>Homogêneas &amp; Viewport</h3>
+        <ul>
+          <li><strong>Por que usar Coordenadas Homogêneas?</strong> A divisão por $z$ da perspectiva não é linear em $3\times 3$; em $4\times 4$ vira multiplicação + divisão por $w$.</li>
+          <li><strong>Viewport:</strong> etapa final que mapeia o volume normalizado $[-1,1]^3$ para pixels da tela.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pager-nav">
+      <a href="../index.html" class="nav-btn">🏠 Hub</a>
+      <a href="0014-mapa-mental-lista-vii-iluminacao.html" class="nav-btn">Lista VII: Iluminação →</a>
+    </div>
+  </div>
+
+  <script>
+    // 1. Projeção Paralela vs Perspectiva
+    const pCanvas = document.getElementById('projCanvas');
+    const pCtx = pCanvas.getContext('2d');
+    let projMode = 'parallel';
+    const distRange = document.getElementById('distRange');
+
+    function setProj(m) {
+      projMode = m;
+      document.getElementById('btnPara').classList.toggle('active', m === 'parallel');
+      document.getElementById('btnPersp').classList.toggle('active', m === 'perspective');
+      drawProj();
+    }
+    distRange.addEventListener('input', drawProj);
+
+    function drawProj() {
+      const w = pCanvas.width, h = pCanvas.height;
+      pCtx.clearRect(0, 0, w, h);
+
+      // Plano de projeção
+      const planeX = 240;
+      pCtx.strokeStyle = '#38bdf8';
+      pCtx.lineWidth = 3;
+      pCtx.beginPath(); pCtx.moveTo(planeX, 30); pCtx.lineTo(planeX, h - 30); pCtx.stroke();
+      pCtx.fillStyle = '#7dd3fc';
+      pCtx.font = 'bold 13px sans-serif';
+      pCtx.fillText('Plano de Projeção', planeX - 55, 22);
+
+      // Objeto 3D (barra vertical movida por Z)
+      const z = Number(distRange.value);
+      const objX = 310 + z * 3.8;
+      const objTop = 65, objBot = 195;
+
+      // COP
+      const copX = 75, copY = h / 2;
+
+      if (projMode === 'perspective') {
+        pCtx.fillStyle = '#fbbf24';
+        pCtx.beginPath(); pCtx.arc(copX, copY, 7, 0, Math.PI * 2); pCtx.fill();
+        pCtx.fillText('COP (Olho)', copX - 28, copY - 14);
+
+        const t = (planeX - copX) / (objX - copX);
+        const projTop = copY + (objTop - copY) * t;
+        const projBot = copY + (objBot - copY) * t;
+
+        pCtx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        pCtx.setLineDash([5, 5]);
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.moveTo(copX, copY); pCtx.lineTo(objX, objTop);
+        pCtx.moveTo(copX, copY); pCtx.lineTo(objX, objBot);
+        pCtx.stroke();
+        pCtx.setLineDash([]);
+
+        pCtx.strokeStyle = '#fbbf24';
+        pCtx.lineWidth = 6;
+        pCtx.beginPath(); pCtx.moveTo(planeX, projTop); pCtx.lineTo(planeX, projBot); pCtx.stroke();
+        pCtx.fillStyle = '#fef08a';
+        pCtx.fillText('Projeção (encolhe c/ Z)', planeX - 135, h - 14);
+      } else {
+        pCtx.strokeStyle = 'rgba(52, 211, 153, 0.6)';
+        pCtx.setLineDash([5, 5]);
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.moveTo(planeX, objTop); pCtx.lineTo(objX, objTop);
+        pCtx.moveTo(planeX, objBot); pCtx.lineTo(objX, objBot);
+        pCtx.stroke();
+        pCtx.setLineDash([]);
+
+        pCtx.strokeStyle = '#34d399';
+        pCtx.lineWidth = 6;
+        pCtx.beginPath(); pCtx.moveTo(planeX, objTop); pCtx.lineTo(planeX, objBot); pCtx.stroke();
+        pCtx.fillStyle = '#a7f3d0';
+        pCtx.fillText('Projeção (tamanho fixo)', planeX - 135, h - 14);
+      }
+
+      // Objeto real
+      pCtx.strokeStyle = '#c084fc';
+      pCtx.lineWidth = 8;
+      pCtx.beginPath(); pCtx.moveTo(objX, objTop); pCtx.lineTo(objX, objBot); pCtx.stroke();
+      pCtx.fillStyle = '#e9d5ff';
+      pCtx.fillText('Objeto (Z=' + z + ')', objX - 35, objTop - 10);
+    }
+
+    // 2. Câmera UVN animada
+    const uCanvas = document.getElementById('uvnCanvas');
+    const uCtx = uCanvas.getContext('2d');
+    let uvnMode = 'p0';
+    let uvnTick = 0;
+
+    function setUvnMode(m) {
+      uvnMode = m;
+      document.getElementById('btnP0').classList.toggle('active', m === 'p0');
+      document.getElementById('btnN').classList.toggle('active', m === 'n');
+    }
+
+    function drawUVN() {
+      uvnTick += 0.035;
+      const w = uCanvas.width, h = uCanvas.height;
+      uCtx.clearRect(0, 0, w, h);
+
+      // Objeto alvo fixo
+      uCtx.fillStyle = 'rgba(192, 132, 252, 0.25)';
+      uCtx.strokeStyle = '#c084fc';
+      uCtx.lineWidth = 2.5;
+      uCtx.fillRect(540, 75, 70, 70);
+      uCtx.strokeRect(540, 75, 70, 70);
+      uCtx.fillStyle = '#e9d5ff';
+      uCtx.font = 'bold 13px sans-serif';
+      uCtx.fillText('Cena (Mundo)', 532, 65);
+
+      let camX = 190, camY = 120, ang = 0;
+      if (uvnMode === 'p0') {
+        camX = 190 + Math.sin(uvnTick) * 55;
+        camY = 120 + Math.cos(uvnTick * 0.7) * 28;
+      } else {
+        ang = Math.sin(uvnTick) * 0.42;
+      }
+
+      // Cone de visão
+      uCtx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      uCtx.beginPath();
+      uCtx.moveTo(camX, camY);
+      uCtx.lineTo(camX + Math.cos(ang - 0.3) * 260, camY + Math.sin(ang - 0.3) * 260);
+      uCtx.lineTo(camX + Math.cos(ang + 0.3) * 260, camY + Math.sin(ang + 0.3) * 260);
+      uCtx.closePath();
+      uCtx.fill();
+
+      // Eixo N (direção) e V (para cima)
+      const nx = Math.cos(ang) * 75, ny = Math.sin(ang) * 75;
+      const vx = Math.cos(ang - Math.PI / 2) * 55, vy = Math.sin(ang - Math.PI / 2) * 55;
+
+      uCtx.strokeStyle = '#38bdf8'; uCtx.lineWidth = 3;
+      uCtx.beginPath(); uCtx.moveTo(camX, camY); uCtx.lineTo(camX + nx, camY + ny); uCtx.stroke();
+      uCtx.fillStyle = '#38bdf8'; uCtx.fillText('N (+z_view)', camX + nx + 6, camY + ny + 4);
+
+      uCtx.strokeStyle = '#34d399'; uCtx.lineWidth = 3;
+      uCtx.beginPath(); uCtx.moveTo(camX, camY); uCtx.lineTo(camX + vx, camY + vy); uCtx.stroke();
+      uCtx.fillStyle = '#34d399'; uCtx.fillText('V (View-Up)', camX + vx - 25, camY + vy - 8);
+
+      uCtx.fillStyle = '#fbbf24';
+      uCtx.beginPath(); uCtx.arc(camX, camY, 7, 0, Math.PI * 2); uCtx.fill();
+      uCtx.fillText('P0', camX - 24, camY + 5);
+
+      requestAnimationFrame(drawUVN);
+    }
+
+    // 3. Volume de Visão (Ortogonal vs Frustum)
+    const vCanvas = document.getElementById('volCanvas');
+    const vCtx = vCanvas.getContext('2d');
+    const nearRange = document.getElementById('nearRange');
+    let volMode = 'ortho';
+
+    function setVol(m) {
+      volMode = m;
+      document.getElementById('btnVolOrtho').classList.toggle('active', m === 'ortho');
+      document.getElementById('btnVolFrustum').classList.toggle('active', m === 'frustum');
+      drawVol();
+    }
+    nearRange.addEventListener('input', drawVol);
+
+    function drawVol() {
+      const w = vCanvas.width, h = vCanvas.height;
+      vCtx.clearRect(0, 0, w, h);
+      const nearX = 140 + Number(nearRange.value) * 2.5;
+      const farX = 580;
+      const cy = h / 2;
+
+      vCtx.fillStyle = '#fbbf24';
+      vCtx.beginPath(); vCtx.arc(65, cy, 6, 0, Math.PI * 2); vCtx.fill();
+      vCtx.font = 'bold 13px sans-serif';
+      vCtx.fillText('Câmera', 42, cy - 14);
+
+      if (volMode === 'ortho') {
+        vCtx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+        vCtx.strokeStyle = '#38bdf8';
+        vCtx.lineWidth = 2.5;
+        vCtx.fillRect(nearX, cy - 55, farX - nearX, 110);
+        vCtx.strokeRect(nearX, cy - 55, farX - nearX, 110);
+        vCtx.fillStyle = '#7dd3fc';
+        vCtx.fillText('Caixa Ortogonal', (nearX + farX) / 2 - 48, cy + 5);
+      } else {
+        const nh = (nearX - 65) * 0.22;
+        const fh = (farX - 65) * 0.22;
+        vCtx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        vCtx.setLineDash([4, 4]);
+        vCtx.beginPath();
+        vCtx.moveTo(65, cy); vCtx.lineTo(nearX, cy - nh);
+        vCtx.moveTo(65, cy); vCtx.lineTo(nearX, cy + nh);
+        vCtx.stroke();
+        vCtx.setLineDash([]);
+
+        vCtx.fillStyle = 'rgba(192, 132, 252, 0.2)';
+        vCtx.strokeStyle = '#c084fc';
+        vCtx.lineWidth = 2.5;
+        vCtx.beginPath();
+        vCtx.moveTo(nearX, cy - nh);
+        vCtx.lineTo(farX, cy - fh);
+        vCtx.lineTo(farX, cy + fh);
+        vCtx.lineTo(nearX, cy + nh);
+        vCtx.closePath();
+        vCtx.fill();
+        vCtx.stroke();
+        vCtx.fillStyle = '#e9d5ff';
+        vCtx.fillText('Frustum Perspectivo', (nearX + farX) / 2 - 60, cy + 5);
+      }
+
+      vCtx.fillStyle = '#34d399';
+      vCtx.fillText('Near', nearX - 14, h - 12);
+      vCtx.fillText('Far', farX - 10, h - 12);
+    }
+
+    drawProj();
+    drawVol();
+    drawUVN();
+  </script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa Mental — Lista VIII: Representação 3D</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav-bar">
+      <a href="../index.html" class="nav-btn">← Hub</a>
+      <div class="meta-badges">
+        <span class="badge badge-primary">Mapa Mental • Lista VIII</span>
+        <span class="badge badge-unifesp">Representação 3D</span>
+      </div>
+    </nav>
+
+    <h1>Representação 3D — Mapa Mental</h1>
+    <p class="lead">Planos, Quádricas, CSG, Sweep (Translacional vs Rotacional) e Quadtree/Octree em 4 minutos.</p>
+
+    <h2>1. Planos no Espaço &amp; Semiespaços</h2>
+    <div class="mind-grid">
+      <div class="mind-node">
+        <h3>Equação &amp; 3 Pontos</h3>
+        <ul>
+          <li>$Ax + By + Cz + D = 0$, onde a normal é $N = (A, B, C)$.</li>
+          <li><strong>Por que 3 pontos não colineares?</strong> Definem duas direções distintas (1 único plano). Colineares teriam infinitos planos!</li>
+          <li><strong>Dica:</strong> $N = (P_2 - P_1) \times (P_3 - P_1)$.</li>
+        </ul>
+      </div>
+      <div class="mind-node purple">
+        <h3>Semiespaços $f(P)$</h3>
+        <ul>
+          <li>$f(P) = 0 \Rightarrow$ ponto no plano.</li>
+          <li>$f(P) &gt; 0$ ou $f(P) &lt; 0 \Rightarrow$ lados opostos do plano.</li>
+          <li><strong>Atenção:</strong> um plano isolado não tem "interno/externo" intrínseco — depende da convenção adotada!</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>2. Quádricas vs Superquádricas</h2>
+    <div class="mind-grid">
+      <div class="mind-node emerald">
+        <h3>Quádricas (2º Grau)</h3>
+        <ul>
+          <li><strong>Esfera:</strong> $x^2+y^2+z^2=r^2$ (mesmo raio).</li>
+          <li><strong>Elipsoide:</strong> raios $a, b, c$ distintos.</li>
+          <li><strong>Cilindro:</strong> $x^2+y^2=1,\; 0 \le z \le 1$.</li>
+        </ul>
+      </div>
+      <div class="mind-node amber">
+        <h3>Superelipse &amp; Superelipsoide</h3>
+        <ul>
+          <li>Generalizam quádricas adicionando <strong>expoentes</strong> às equações.</li>
+          <li><strong>Expoentes menores:</strong> formas mais arredondadas.</li>
+          <li><strong>Expoentes maiores:</strong> lados mais retos e cantos pronunciados.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>3. CSG (Geometria de Sólidos Construtiva)</h2>
+    <div class="interactive-box">
+      <canvas id="csgCanvas" width="760" height="200"></canvas>
+      <div class="ctrl-row">
+        <button class="ctrl-btn active" onclick="setCsg('union', this)">União ($A \cup B$)</button>
+        <button class="ctrl-btn" onclick="setCsg('inter', this)">Interseção ($A \cap B$)</button>
+        <button class="ctrl-btn" onclick="setCsg('aminusb', this)">Diferença ($A - B$)</button>
+        <button class="ctrl-btn" onclick="setCsg('bminusa', this)">Diferença ($B - A$)</button>
+      </div>
+    </div>
+
+    <div class="mind-grid">
+      <div class="mind-node">
+        <h3>Anatomia da Árvore CSG</h3>
+        <ul>
+          <li><strong>Folhas:</strong> primitivas (cubo, esfera, cilindro).</li>
+          <li><strong>Nós com 1 filho:</strong> transformações (escala, rotação, translação — a aplicada 1º fica mais embaixo).</li>
+          <li><strong>Nós com 2 filhos:</strong> booleanas ($\cup, \cap, -$). <em>Diferença não é comutativa!</em></li>
+        </ul>
+      </div>
+      <div class="mind-node rose">
+        <h3>Teste de Pertinência de Ponto</h3>
+        <ul>
+          <li>1. Aplicar <strong>transformações inversas</strong> na ordem reversa (ex: translada inversa $\to$ escala inversa).</li>
+          <li>2. Testar o ponto na primitiva original.</li>
+          <li>3. Combinar os resultados na árvore booleana.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>4. Sweep (Varredura): Translacional vs Rotacional</h2>
+    <div class="interactive-box">
+      <canvas id="sweepCanvas" width="760" height="210"></canvas>
+      <div class="ctrl-row">
+        <button class="ctrl-btn active" id="btnSweepT" onclick="setSweep('trans')">Sweep Translacional (Chapa/Extrusão)</button>
+        <button class="ctrl-btn" id="btnSweepR" onclick="setSweep('rot')">Sweep Rotacional (Taça/Revolução)</button>
+      </div>
+    </div>
+
+    <div class="mind-grid">
+      <div class="mind-node emerald">
+        <h3>Sweep Translacional</h3>
+        <ul>
+          <li>Desloca o perfil 2D ao longo de uma trajetória reta mantendo orientação.</li>
+          <li>Gera seção transversal constante.</li>
+          <li><strong>Exemplo clássico:</strong> extrusão de <strong>chapas metálicas planas</strong>.</li>
+        </ul>
+      </div>
+      <div class="mind-node purple">
+        <h3>Sweep Rotacional</h3>
+        <ul>
+          <li>Gira o perfil 2D ($360^\circ$) em torno de um eixo: $(r\cos\theta, r\sin\theta, z)$.</li>
+          <li>Cada ponto descreve uma circunferência.</li>
+          <li><strong>Exemplo clássico:</strong> <strong>taça</strong>, vaso, peças de torno.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>5. Quadtree (2D) vs Octree (3D)</h2>
+    <div class="interactive-box">
+      <canvas id="qtCanvas" width="760" height="220"></canvas>
+      <div class="ctrl-row">
+        <button class="ctrl-btn active" onclick="setQt(1, this)">Nível 1 (4 regiões)</button>
+        <button class="ctrl-btn" onclick="setQt(2, this)">Nível 2 (Subdivide Parciais)</button>
+        <button class="ctrl-btn" onclick="setQt(3, this)">Nível 3 (Detalhe Fino)</button>
+      </div>
+    </div>
+
+    <div class="mind-node amber">
+      <ul>
+        <li><strong>Quadtree (2D):</strong> divide cada região <em>parcialmente cheia</em> em <strong>4</strong> quadrantes.</li>
+        <li><strong>Octree (3D):</strong> divide cada região <em>parcialmente cheia</em> em <strong>8</strong> octantes.</li>
+        <li><strong>Classificação dos nós:</strong> <strong>Cheio</strong>, <strong>Vazio</strong> ou <strong>Parcialmente cheio</strong> (único que subdivide!).</li>
+        <li><strong>Vantagem:</strong> economiza muita memória, pois regiões homogêneas viram 1 único nó.</li>
+      </ul>
+    </div>
+
+    <div class="pager-nav">
+      <a href="0014-mapa-mental-lista-vii-iluminacao.html" class="nav-btn">← Lista VII: Iluminação</a>
+      <a href="../index.html" class="nav-btn">🏠 Hub</a>
+      <a href="0016-mapa-mental-lista-ix-renderizacao-superficie.html" class="nav-btn">Lista IX: Renderização →</a>
+    </div>
+  </div>
+
+  <script>
+    // 1. CSG
+    const cCanvas = document.getElementById('csgCanvas');
+    const cCtx = cCanvas.getContext('2d');
+    let csgOp = 'union';
+
+    function setCsg(op, btn) {
+      csgOp = op;
+      btn.parentElement.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      drawCSG();
+    }
+
+    function drawCSG() {
+      const w = cCanvas.width, h = cCanvas.height;
+      cCtx.clearRect(0, 0, w, h);
+
+      const ax = 335, ay = 105, ar = 62;
+      const bx = 425, by = 105, br = 62;
+
+      // Fundo guia tracejado
+      cCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      cCtx.setLineDash([4, 4]);
+      cCtx.lineWidth = 2;
+      cCtx.strokeRect(ax - ar, ay - ar, ar * 2, ar * 2);
+      cCtx.beginPath(); cCtx.arc(bx, by, br, 0, Math.PI * 2); cCtx.stroke();
+      cCtx.setLineDash([]);
+
+      cCtx.save();
+      if (csgOp === 'union') {
+        cCtx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+        cCtx.fillRect(ax - ar, ay - ar, ar * 2, ar * 2);
+        cCtx.beginPath(); cCtx.arc(bx, by, br, 0, Math.PI * 2); cCtx.fill();
+      } else if (csgOp === 'inter') {
+        cCtx.beginPath();
+        cCtx.rect(ax - ar, ay - ar, ar * 2, ar * 2);
+        cCtx.clip();
+        cCtx.fillStyle = 'rgba(52, 211, 153, 0.75)';
+        cCtx.beginPath(); cCtx.arc(bx, by, br, 0, Math.PI * 2); cCtx.fill();
+      } else if (csgOp === 'aminusb') {
+        cCtx.fillStyle = 'rgba(251, 191, 36, 0.7)';
+        cCtx.fillRect(ax - ar, ay - ar, ar * 2, ar * 2);
+        cCtx.globalCompositeOperation = 'destination-out';
+        cCtx.beginPath(); cCtx.arc(bx, by, br, 0, Math.PI * 2); cCtx.fill();
+      } else if (csgOp === 'bminusa') {
+        cCtx.fillStyle = 'rgba(244, 63, 94, 0.7)';
+        cCtx.beginPath(); cCtx.arc(bx, by, br, 0, Math.PI * 2); cCtx.fill();
+        cCtx.globalCompositeOperation = 'destination-out';
+        cCtx.fillRect(ax - ar, ay - ar, ar * 2, ar * 2);
+      }
+      cCtx.restore();
+
+      cCtx.fillStyle = '#e2e8f0';
+      cCtx.font = 'bold 13px sans-serif';
+      cCtx.fillText('A (Cubo)', ax - 95, 30);
+      cCtx.fillText('B (Esfera)', bx + 35, 30);
+    }
+
+    // 2. Sweep Animado
+    const sCanvas = document.getElementById('sweepCanvas');
+    const sCtx = sCanvas.getContext('2d');
+    let sweepMode = 'trans';
+    let sTick = 0;
+
+    function setSweep(m) {
+      sweepMode = m;
+      document.getElementById('btnSweepT').classList.toggle('active', m === 'trans');
+      document.getElementById('btnSweepR').classList.toggle('active', m === 'rot');
+    }
+
+    function drawSweep() {
+      sTick += 0.025;
+      const prog = (Math.sin(sTick) + 1) / 2;
+      const w = sCanvas.width, h = sCanvas.height;
+      sCtx.clearRect(0, 0, w, h);
+      sCtx.font = 'bold 13px sans-serif';
+
+      if (sweepMode === 'trans') {
+        const startX = 210, endX = startX + 260 * prog;
+        // Perfil 2D inicial
+        sCtx.fillStyle = 'rgba(52, 211, 153, 0.25)';
+        sCtx.strokeStyle = '#34d399';
+        sCtx.lineWidth = 2;
+        for (let i = 0; i <= 8; i++) {
+          const x = startX + (endX - startX) * (i / 8);
+          const y = 75 - i * 2.5;
+          sCtx.fillRect(x, y, 70, 80);
+          sCtx.strokeRect(x, y, 70, 80);
+        }
+        sCtx.fillStyle = '#a7f3d0';
+        sCtx.fillText('Perfil 2D deslocado em linha reta → seção constante', 200, 26);
+      } else {
+        const cx = w / 2;
+        // Eixo de revolução
+        sCtx.strokeStyle = '#fbbf24';
+        sCtx.setLineDash([5, 5]);
+        sCtx.beginPath(); sCtx.moveTo(cx, 35); sCtx.lineTo(cx, 190); sCtx.stroke();
+        sCtx.setLineDash([]);
+
+        const steps = Math.max(2, Math.round(24 * prog));
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / 24) * Math.PI * 2;
+          const scaleX = Math.cos(ang);
+          sCtx.strokeStyle = i === 0 ? '#c084fc' : 'rgba(192, 132, 252, 0.45)';
+          sCtx.lineWidth = i === 0 ? 3 : 1.5;
+          sCtx.beginPath();
+          sCtx.moveTo(cx + 65 * scaleX, 55);
+          sCtx.lineTo(cx + 22 * scaleX, 115);
+          sCtx.lineTo(cx + 22 * scaleX, 165);
+          sCtx.lineTo(cx + 50 * scaleX, 175);
+          sCtx.stroke();
+        }
+        sCtx.fillStyle = '#e9d5ff';
+        sCtx.fillText('Perfil 2D girado 360° em torno do eixo → Taça', 235, 24);
+      }
+      requestAnimationFrame(drawSweep);
+    }
+
+    // 3. Quadtree
+    const qCanvas = document.getElementById('qtCanvas');
+    const qCtx = qCanvas.getContext('2d');
+    let qtDepth = 1;
+
+    function setQt(d, btn) {
+      qtDepth = d;
+      btn.parentElement.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      drawQt();
+    }
+
+    function classifyCell(x, y, s) {
+      // Círculo centrado em (380, 110), raio 78
+      const cx = 380, cy = 110, r = 78;
+      const corners = [[x, y], [x + s, y], [x, y + s], [x + s, y + s]];
+      let inside = 0;
+      corners.forEach(([px, py]) => {
+        if (Math.hypot(px - cx, py - cy) <= r) inside++;
+      });
+      if (inside === 4) return 'full';
+      const nearX = Math.max(x, Math.min(cx, x + s));
+      const nearY = Math.max(y, Math.min(cy, y + s));
+      if (Math.hypot(nearX - cx, nearY - cy) <= r) return 'partial';
+      return 'empty';
+    }
+
+    function drawCell(x, y, s, level) {
+      const cls = classifyCell(x, y, s);
+      if (cls === 'partial' && level < qtDepth) {
+        const hs = s / 2;
+        drawCell(x, y, hs, level + 1);
+        drawCell(x + hs, y, hs, level + 1);
+        drawCell(x, y + hs, hs, level + 1);
+        drawCell(x + hs, y + hs, hs, level + 1);
+        return;
+      }
+      if (cls === 'full') qCtx.fillStyle = 'rgba(52, 211, 153, 0.55)';
+      else if (cls === 'partial') qCtx.fillStyle = 'rgba(251, 191, 36, 0.45)';
+      else qCtx.fillStyle = 'rgba(15, 23, 42, 0.4)';
+
+      qCtx.fillRect(x, y, s, s);
+      qCtx.strokeStyle = '#94a3b8';
+      qCtx.lineWidth = 1;
+      qCtx.strokeRect(x, y, s, s);
+    }
+
+    function drawQt() {
+      const w = qCanvas.width, h = qCanvas.height;
+      qCtx.clearRect(0, 0, w, h);
+      drawCell(290, 20, 180, 0);
+
+      // Legenda
+      qCtx.font = 'bold 12px sans-serif';
+      qCtx.fillStyle = '#34d399'; qCtx.fillText('■ Cheio (Para)', 510, 80);
+      qCtx.fillStyle = '#fbbf24'; qCtx.fillText('■ Parcial (Subdivide)', 510, 110);
+      qCtx.fillStyle = '#94a3b8'; qCtx.fillText('□ Vazio (Para)', 510, 140);
+    }
+
+    drawCSG();
+    drawQt();
+    drawSweep();
+  </script>
+</body>
+</html>
